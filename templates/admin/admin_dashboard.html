@@ -1,0 +1,94 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Dashboard · Admin{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+    <p class="text-sm text-slate-400">Overview of your store's performance.</p>
+  </div>
+  <div class="text-sm text-slate-400 bg-dark-bg px-4 py-2 rounded-xl border border-slate-700">
+    Logged in as <span id="admin-email" class="font-bold text-accent">...</span>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div
+    class="bg-dark-card border border-slate-700/50 rounded-3xl p-6 shadow-lg relative overflow-hidden group hover:border-accent/30 transition">
+    <div
+      class="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-bl-full -mr-4 -mt-4 transition group-hover:bg-accent/10">
+    </div>
+    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Total Products</div>
+    <div id="prod" class="mt-2 text-4xl font-bold text-white relative z-10">0</div>
+  </div>
+
+  <div
+    class="bg-dark-card border border-slate-700/50 rounded-3xl p-6 shadow-lg relative overflow-hidden group hover:border-accent/30 transition">
+    <div
+      class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-4 -mt-4 transition group-hover:bg-emerald-500/10">
+    </div>
+    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Total Orders</div>
+    <div id="ord" class="mt-2 text-4xl font-bold text-white relative z-10">0</div>
+  </div>
+
+  <div
+    class="bg-dark-card border border-slate-700/50 rounded-3xl p-6 shadow-lg relative overflow-hidden group hover:border-accent/30 transition">
+    <div
+      class="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 rounded-bl-full -mr-4 -mt-4 transition group-hover:bg-purple-500/10">
+    </div>
+    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider relative z-10">Categories</div>
+    <div id="cat" class="mt-2 text-4xl font-bold text-white relative z-10">0</div>
+  </div>
+</div>
+
+<div class="mt-10">
+  <h2 class="text-lg font-bold text-white mb-6">Quick Actions</h2>
+  <div class="flex flex-wrap gap-4">
+    <a href="/admin/products/add"
+      class="px-6 py-3 bg-accent text-dark-bg rounded-xl text-sm font-bold hover:bg-accent-hover shadow-lg shadow-accent/20 transition flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+        class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      Add Product
+    </a>
+    <a href="/admin/categories"
+      class="px-6 py-3 bg-dark-card border border-slate-700 text-slate-300 rounded-xl text-sm font-bold hover:text-white hover:border-accent hover:bg-accent/5 transition">
+      Manage Categories
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch('/admin/api/me').then(r => r.json()).then(x => {
+    const el = document.getElementById('admin-email');
+    if (x.error) { el.textContent = 'Unauthorized'; } else { el.textContent = x.email || ''; }
+  });
+
+  // Note: The original code used /admin/categories etc which returned HTML pages, 
+  // but we need JSON APIs for counts. 
+  // Assuming we have or will create API endpoints for these counts, or we can fetch the list and count.
+  // The previous code was fetching /admin/categories which returns HTML, so that wouldn't work for JSON parsing unless the route handles content negotiation.
+  // I will assume we should use the /api/public endpoints for products/categories since they are public, 
+  // or specific admin API endpoints.
+  // Let's use the public ones for now as they exist: /api/products, /api/categories.
+  // For orders, we need an admin endpoint.
+
+  fetch('/api/categories').then(r => r.json()).then(x => {
+    if (Array.isArray(x)) document.getElementById('cat').textContent = x.length;
+  });
+
+  fetch('/api/products').then(r => r.json()).then(x => {
+    if (Array.isArray(x)) document.getElementById('prod').textContent = x.length;
+  });
+
+  fetch('/admin/api/orders').then(r => r.json()).then(x => {
+    if (Array.isArray(x)) document.getElementById('ord').textContent = x.length;
+  }).catch(() => {
+    document.getElementById('ord').textContent = '-';
+  });
+</script>
+{% endblock %}

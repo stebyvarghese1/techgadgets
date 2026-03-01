@@ -1,0 +1,197 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}Home · Tech Gadgets{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden bg-dark-bg">
+  <!-- Decorative elements -->
+  <div
+    class="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none">
+  </div>
+  <div
+    class="absolute bottom-0 left-0 w-[300px] h-[300px] bg-blue-500/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3 pointer-events-none">
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 py-20 grid gap-12 md:grid-cols-[minmax(0,1fr),380px] items-center relative z-10">
+    <div class="space-y-8">
+      <div>
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold uppercase tracking-widest text-accent mb-6">
+          <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+          New Arrival
+        </div>
+        <h1 class="text-6xl md:text-7xl font-bold text-white leading-tight tracking-tight" id="hero-title">
+          {% if featured_product %}
+          {{ featured_product.title.split(' ')[0] }} <br /> <span class="text-slate-500">{{
+            featured_product.title.split(' ')[1:] | join(' ') }}</span>
+          {% else %}
+          Design <br /> <span class="text-slate-500">Interface</span>
+          {% endif %}
+        </h1>
+        <p class="mt-6 text-lg text-slate-400 max-w-md leading-relaxed" id="hero-description">
+          Discover the latest in tech innovation. Curated for performance and aesthetics.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-4">
+        <a href="/products"
+          class="px-8 py-4 bg-accent text-dark-bg font-bold rounded-full hover:bg-accent-hover transition shadow-lg shadow-accent/20 flex items-center gap-2">
+          Browse Collection
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+        <a href="/wishlist"
+          class="px-8 py-4 bg-dark-card border border-slate-700 text-white font-semibold rounded-full hover:bg-slate-800 transition">
+          Wishlist ({{ wishlist_count }})
+        </a>
+      </div>
+
+      <div class="grid grid-cols-3 gap-8 pt-8 border-t border-slate-800">
+        <div>
+          <p class="text-3xl font-bold text-white" id="stat-products">0+</p>
+          <p class="text-sm text-slate-500 uppercase tracking-wide mt-1">Products</p>
+        </div>
+        <div>
+          <p class="text-3xl font-bold text-white" id="stat-categories">0+</p>
+          <p class="text-sm text-slate-500 uppercase tracking-wide mt-1">Categories</p>
+        </div>
+        <div>
+          <p class="text-3xl font-bold text-accent">24h</p>
+          <p class="text-sm text-slate-500 uppercase tracking-wide mt-1">Delivery</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Card -->
+    <div class="relative">
+      <!-- Dots pattern -->
+      <div class="absolute -top-10 -right-10 w-24 h-24 opacity-20"
+        style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 8px 8px;"></div>
+
+      <div class="bg-dark-card/80 backdrop-blur-xl border border-slate-700/50 rounded-3xl p-6 shadow-2xl">
+        <div
+          class="aspect-[4/3] rounded-2xl bg-dark-bg flex items-center justify-center overflow-hidden relative group">
+          <link rel="preload" as="image" href="{{ featured_product.image_url if featured_product else '' }}">
+          <img id="hero-image" src="{{ featured_product.image_url if featured_product else '' }}" alt="Featured product"
+            loading="eager"
+            class="w-full h-full object-cover {{ 'hidden' if not featured_product else '' }} transition duration-700 group-hover:scale-105" />
+          <span id="hero-image-fallback"
+            class="text-slate-600 text-sm font-mono {{ 'hidden' if featured_product else '' }}">NO IMAGE</span>
+
+          <div
+            class="absolute bottom-4 left-4 right-4 bg-dark-bg/90 backdrop-blur rounded-xl p-4 border border-slate-700/50 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400 uppercase">Starting at</p>
+              <p class="text-lg font-bold text-white" id="hero-price">{{ '₹' + featured_product.price|string if
+                featured_product else '—' }}</p>
+            </div>
+            <a id="hero-cta" href="{{ '/products/' + featured_product.id if featured_product else '#' }}"
+              class="w-10 h-10 rounded-full bg-accent text-dark-bg flex items-center justify-center hover:scale-110 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="max-w-6xl mx-auto px-4 py-20">
+  <header class="flex items-center justify-between mb-10">
+    <h2 class="text-2xl font-bold text-white">Featured Categories</h2>
+    <a href="/products" class="text-sm font-medium text-accent hover:text-accent-hover">View catalog →</a>
+  </header>
+  <div id="category-grid" class="grid gap-6 md:grid-cols-3">
+    {% for c in categories %}
+    <a href="/products?category={{ c.id }}"
+      class="group relative overflow-hidden rounded-2xl bg-dark-card border border-slate-700 p-8 hover:border-accent transition duration-300">
+      <div
+        class="absolute top-0 right-0 w-20 h-20 bg-accent/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 group-hover:bg-accent/10 transition">
+      </div>
+      <h3 class="text-xl font-bold text-white mb-2 group-hover:text-accent transition">{{ c.name }}</h3>
+      <p class="text-sm text-slate-400 flex items-center gap-2">
+        Explore collection
+        <span class="group-hover:translate-x-1 transition duration-300">→</span>
+      </p>
+    </a>
+    {% else %}
+    <p class="text-slate-500 col-span-full text-center">No categories defined yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Featured Products -->
+<section class="bg-dark-card border-y border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 py-20">
+    <header class="flex items-center justify-between mb-10">
+      <div>
+        <h2 class="text-2xl font-bold text-white">Trending Gadgets</h2>
+        <p class="text-slate-400 mt-1">Top picks for this week.</p>
+      </div>
+      <a href="/products"
+        class="px-6 py-2 rounded-full border border-slate-700 text-white text-sm font-medium hover:bg-slate-800 transition">View
+        all</a>
+    </header>
+    <div id="featured-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      {% for p in trending_products %}
+      <article
+        class="group bg-dark-bg border border-slate-700/50 rounded-2xl p-4 hover:border-accent/50 transition duration-300">
+        <div class="aspect-square rounded-xl bg-slate-800 overflow-hidden relative mb-4">
+          <img src="{{ p.image_url or '' }}" loading="lazy"
+            class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition duration-500 group-hover:scale-105">
+        </div>
+        <div class="text-xs font-bold text-accent uppercase tracking-wider mb-1">{{ p.category_name }}</div>
+        <h3 class="text-base font-bold text-white line-clamp-1 mb-2">{{ p.title }}</h3>
+        <div class="flex items-center justify-between">
+          <span class="text-lg font-bold text-white">₹{{ p.price }}</span>
+          <a href="/products/{{ p.id }}" class="text-slate-400 hover:text-white transition">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+              stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 8.25L21 12m0 0l-3.75 3.75M21 12H3" />
+            </svg>
+          </a>
+        </div>
+      </article>
+      {% else %}
+      <p class="text-slate-500 col-span-full text-center">No products available yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const featuredGrid = document.getElementById('featured-grid');
+  const featuredEmpty = document.getElementById('featured-empty');
+  const categoryGrid = document.getElementById('category-grid');
+  const categoryEmpty = document.getElementById('category-empty');
+  const heroTitle = document.getElementById('hero-title');
+  const heroDescription = document.getElementById('hero-description');
+  const heroPrice = document.getElementById('hero-price');
+  const heroImage = document.getElementById('hero-image');
+  const heroImageFallback = document.getElementById('hero-image-fallback');
+  const heroCta = document.getElementById('hero-cta');
+  const statProducts = document.getElementById('stat-products');
+  const statCategories = document.getElementById('stat-categories');
+
+  // Stats (Optional: could also be server-side, but static for now is fine or fetch if needed)
+  // For true speed, we can just set them based on the lists we have or fetch strictly for stats
+  // But let's keep the stats fetch if we want accurate total counts, or just hide them.
+  // For now, let's just leave the stats fetch as a background task since it's not critical content.
+  fetch('/api/products').then(r => r.json()).then(items => {
+    statProducts.textContent = items.length + '+';
+  });
+  fetch('/api/categories').then(r => r.json()).then(items => {
+    statCategories.textContent = items.length + '+';
+  });
+</script>
+{% endblock %}

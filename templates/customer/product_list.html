@@ -1,0 +1,268 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}Products · Tech Gadgets{% endblock %}
+
+{% block content %}
+<section class="border-b border-slate-700/50 bg-dark-bg">
+  <div class="max-w-6xl mx-auto px-4 py-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-white">Products</h1>
+      <p class="text-sm text-slate-400">Browse and filter the catalog.</p>
+    </div>
+    <a href="/wishlist" class="text-sm font-medium text-accent hover:text-accent-hover transition">Wishlist ({{
+      wishlist_count }}) →</a>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <input id="search"
+      class="flex-1 rounded-full border border-slate-700 bg-dark-input px-4 py-3 text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition"
+      placeholder="Search products..." />
+    <select id="category" style="accent-color: #FFC107 !important;"
+      class="sm:w-60 rounded-full border border-slate-700 bg-dark-input px-4 py-3 text-sm text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition"></select>
+    <div class="flex gap-2 text-sm">
+      <button id="layout-grid"
+        class="w-12 h-12 border border-slate-700 rounded-full bg-accent text-dark-bg flex items-center justify-center transition">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+          class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+      </button>
+      <button id="layout-list"
+        class="w-12 h-12 border border-slate-700 rounded-full bg-dark-card text-slate-400 hover:text-white flex items-center justify-center transition">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+          class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="skeleton" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for _ in range(6) %}
+    <div class="animate-pulse h-80 rounded-3xl bg-slate-800 border border-slate-700"></div>
+    {% endfor %}
+  </div>
+  <div id="grid" class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  <div id="empty" class="mt-20 text-center hidden">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-800 text-slate-500 mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+        class="w-8 h-8">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+      </svg>
+    </div>
+    <h3 class="text-lg font-medium text-white">No products found</h3>
+    <p class="text-slate-500 mt-1">Try adjusting your search or filters.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const categorySelect = document.getElementById('category');
+  const searchInput = document.getElementById('search');
+  const skeleton = document.getElementById('skeleton');
+  const layoutGrid = document.getElementById('layout-grid');
+  const layoutList = document.getElementById('layout-list');
+  let items = [];
+  let wishlistItems = new Set();
+  let layout = 'grid';
+
+  function updateNavbarCount(count) {
+    const navLinks = document.querySelectorAll('a[href="/wishlist"]');
+    navLinks.forEach(link => {
+      let badge = link.querySelector('span');
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'bg-accent text-dark-bg text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1';
+          link.appendChild(badge);
+        }
+        badge.textContent = count;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  }
+
+  function renderCard(p) {
+    const isList = layout === 'list';
+    const isInWishlist = wishlistItems.has(p.id);
+    const heartIcon = isInWishlist
+      ? '<path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />'
+      : '<path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />';
+
+    const btnClass = isInWishlist
+      ? 'bg-white text-red-500 hover:bg-slate-200'
+      : 'bg-dark-card/80 backdrop-blur text-slate-400 hover:text-red-500 hover:bg-white';
+
+    return `<article class="group relative bg-dark-card border border-slate-700/50 rounded-3xl p-4 shadow-lg hover:-translate-y-2 hover:shadow-2xl hover:shadow-accent/5 transition duration-300 ${isList ? 'md:flex gap-6' : ''}">
+      <div class="relative overflow-hidden rounded-2xl bg-dark-bg aspect-[4/3] ${isList ? 'md:w-64 md:aspect-video' : ''}">
+        <img src="${p.image_url || ''}" alt="${p.title || ''}" loading="lazy" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-90 group-hover:opacity-100" />
+        <button data-id="${p.id}" class="wishlist-btn absolute top-3 right-3 w-10 h-10 rounded-full transition flex items-center justify-center ${btnClass}">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="${isInWishlist ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            ${heartIcon}
+          </svg>
+        </button>
+      </div>
+      <div class="mt-5 ${isList ? 'md:mt-0 md:flex-1 md:flex md:flex-col md:justify-center' : ''}">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-accent mb-2">${p.category_name || 'Featured'}</p>
+        <h3 class="text-lg font-bold text-white line-clamp-1 group-hover:text-accent transition">${p.title || ''}</h3>
+        <p class="text-sm text-slate-400 line-clamp-2 mt-2 leading-relaxed">${p.description || 'Premium tech picked by our curation team.'}</p>
+        <div class="mt-5 flex items-center justify-between">
+          <span class="text-xl font-bold text-white">₹${p.price || ''}</span>
+          <a href="/products/${p.id}" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wide rounded-full bg-white text-dark-bg hover:bg-accent hover:text-dark-bg transition">
+            View
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414-1.414L13.586 11H4a1 1 0 110-2h9.586l-3.293-3.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+          </a>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const query = searchInput.value.trim().toLowerCase();
+    const category = categorySelect.value;
+    const filtered = items.filter(p => {
+      const matchesQuery = !query || (p.title || '').toLowerCase().includes(query);
+      const matchesCategory = !category || p.category_id === category;
+      return matchesQuery && matchesCategory;
+    });
+    grid.innerHTML = filtered.map(renderCard).join('');
+    empty.classList.toggle('hidden', filtered.length > 0);
+  }
+
+  fetch('/api/categories').then(r => r.json()).then(cs => {
+    const options = ['<option value="">All categories</option>', ...cs.map(c => `<option value="${c.id}">${c.name}</option>`)];
+    categorySelect.innerHTML = options.join('');
+
+    // Auto-select category from URL
+    const params = new URLSearchParams(location.search);
+    const catId = params.get('category');
+    if (catId) {
+      categorySelect.value = catId;
+      // Trigger render after products are loaded
+    }
+  });
+
+  // Fetch products and wishlist
+  Promise.all([
+    fetch('/api/products').then(r => r.json()),
+    fetch('/api/wishlist').then(r => r.ok ? r.json() : { items: [] })
+  ]).then(([products, wishlist]) => {
+    items = products;
+    if (wishlist.items) {
+      wishlistItems = new Set(wishlist.items);
+    }
+    skeleton.style.display = 'none';
+
+    // Re-apply category filter if set from URL (in case categories loaded after)
+    const params = new URLSearchParams(location.search);
+    const catId = params.get('category');
+    if (catId && categorySelect.value !== catId) {
+      categorySelect.value = catId;
+    }
+
+    render();
+  });
+
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+
+  searchInput.addEventListener('input', debounce(() => {
+    window.requestAnimationFrame(render);
+  }, 150));
+  categorySelect.addEventListener('change', render);
+
+  layoutGrid.addEventListener('click', () => {
+    layout = 'grid';
+    layoutGrid.classList.add('bg-accent', 'text-dark-bg');
+    layoutGrid.classList.remove('bg-dark-card', 'text-slate-400');
+    layoutList.classList.remove('bg-accent', 'text-dark-bg');
+    layoutList.classList.add('bg-dark-card', 'text-slate-400');
+    grid.classList.remove('grid-cols-1');
+    grid.classList.add('sm:grid-cols-2', 'lg:grid-cols-3');
+    render();
+  });
+
+  layoutList.addEventListener('click', () => {
+    layout = 'list';
+    layoutList.classList.add('bg-accent', 'text-dark-bg');
+    layoutList.classList.remove('bg-dark-card', 'text-slate-400');
+    layoutGrid.classList.remove('bg-accent', 'text-dark-bg');
+    layoutGrid.classList.add('bg-dark-card', 'text-slate-400');
+    grid.classList.remove('sm:grid-cols-2', 'lg:grid-cols-3');
+    grid.classList.add('grid-cols-1');
+    render();
+  });
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.wishlist-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const id = btn.getAttribute('data-id');
+    const isRemoving = wishlistItems.has(id);
+    const url = isRemoving ? '/api/wishlist/remove' : '/api/wishlist/add';
+
+    // Optimistic update
+    if (isRemoving) wishlistItems.delete(id);
+    else wishlistItems.add(id);
+    render(); // Re-render immediately to show change
+    updateNavbarCount(wishlistItems.size);
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: id })
+    }).then(r => {
+      if (r.status === 401) {
+        location.href = '/login';
+        return;
+      }
+      return r.json();
+    }).then(data => {
+      if (data && data.items) {
+        wishlistItems = new Set(data.items);
+        render(); // Re-render with server state
+        updateNavbarCount(wishlistItems.size);
+      }
+    }).catch(() => {
+      // Revert on error
+      if (isRemoving) wishlistItems.add(id);
+      else wishlistItems.delete(id);
+      render();
+      updateNavbarCount(wishlistItems.size);
+    });
+  });
+
+  // Ultra aggressive dropdown styling enforcement
+  const catDropdown = document.getElementById('category');
+  if (catDropdown) {
+    const enforceStyles = () => {
+      catDropdown.querySelectorAll('option').forEach(opt => {
+        opt.style.cssText = 'background-color: #252836 !important; color: #ffffff !important;';
+      });
+    };
+    enforceStyles();
+    catDropdown.addEventListener('mousedown', enforceStyles);
+    catDropdown.addEventListener('focus', enforceStyles);
+    new MutationObserver(enforceStyles).observe(catDropdown, { childList: true, subtree: true });
+  }
+</script>
+{% endblock %}

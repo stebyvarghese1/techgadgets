@@ -1,0 +1,110 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Settings · Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Settings</h1>
+    <p class="text-sm text-slate-400">Manage your admin account.</p>
+  </div>
+</div>
+
+<div class="max-w-2xl">
+  <div class="bg-dark-card border border-slate-700/50 rounded-3xl p-8 shadow-lg">
+    <form id="settings-form" class="space-y-6">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Username</label>
+        <input type="text" id="username" name="name" value="{{ admin.username }}" disabled
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600 disabled:opacity-50 disabled:cursor-not-allowed" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Current Password</label>
+        <input type="password" id="current-password" name="current_password" disabled
+          placeholder="Enter current password"
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600 disabled:opacity-50 disabled:cursor-not-allowed" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">New Password</label>
+        <input type="password" id="new-password" name="new_password" disabled placeholder="Enter new password"
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600 disabled:opacity-50 disabled:cursor-not-allowed" />
+      </div>
+
+      <div class="flex gap-4">
+        <button type="button" id="edit-btn"
+          class="bg-accent text-dark-bg rounded-xl px-8 py-3 text-sm font-bold hover:bg-accent-hover shadow-lg shadow-accent/20 transition">
+          Edit
+        </button>
+        <button type="submit" id="save-btn" style="display: none;"
+          class="bg-accent text-dark-bg rounded-xl px-8 py-3 text-sm font-bold hover:bg-accent-hover shadow-lg shadow-accent/20 transition">
+          Save Changes
+        </button>
+      </div>
+    </form>
+    <div id="msg" class="mt-4 text-sm"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById('settings-form');
+  const editBtn = document.getElementById('edit-btn');
+  const saveBtn = document.getElementById('save-btn');
+  const usernameInput = document.getElementById('username');
+  const currentPasswordInput = document.getElementById('current-password');
+  const newPasswordInput = document.getElementById('new-password');
+  const msg = document.getElementById('msg');
+
+  editBtn.addEventListener('click', () => {
+    usernameInput.disabled = false;
+    currentPasswordInput.disabled = false;
+    newPasswordInput.disabled = false;
+    editBtn.style.display = 'none';
+    saveBtn.style.display = 'inline-block';
+    msg.textContent = '';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const data = {
+      name: usernameInput.value
+    };
+
+    if (currentPasswordInput.value && newPasswordInput.value) {
+      data.current_password = currentPasswordInput.value;
+      data.new_password = newPasswordInput.value;
+    }
+
+    try {
+      const res = await fetch('/admin/api/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const json = await res.json();
+
+      if (res.ok) {
+        msg.textContent = 'Settings updated successfully.';
+        msg.className = 'mt-4 text-sm text-green-400 font-bold';
+        usernameInput.disabled = true;
+        currentPasswordInput.disabled = true;
+        currentPasswordInput.value = '';
+        newPasswordInput.disabled = true;
+        newPasswordInput.value = '';
+        editBtn.style.display = 'inline-block';
+        saveBtn.style.display = 'none';
+      } else {
+        msg.textContent = json.error || 'Failed to update settings.';
+        msg.className = 'mt-4 text-sm text-red-400 font-bold';
+      }
+    } catch (err) {
+      msg.textContent = 'Network error.';
+      msg.className = 'mt-4 text-sm text-red-400 font-bold';
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Products · Admin{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Products</h1>
+    <p class="text-sm text-slate-400">Manage your product catalog.</p>
+  </div>
+  <a href="/admin/products/add"
+    class="inline-flex items-center justify-center px-6 py-3 bg-accent text-dark-bg rounded-xl text-sm font-bold hover:bg-accent-hover shadow-lg shadow-accent/20 transition gap-2">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+      class="w-4 h-4">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+    </svg>
+    Add Product
+  </a>
+</div>
+
+<div class="bg-dark-card border border-slate-700/50 rounded-3xl overflow-hidden shadow-xl">
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="bg-dark-bg border-b border-slate-700">
+        <tr>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Product</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Price</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="rows" class="divide-y divide-slate-700/50">
+        <tr>
+          <td colspan="3" class="px-6 py-12 text-center text-slate-500">
+            <div class="flex flex-col items-center justify-center gap-2">
+              <div class="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+              <p>Loading products...</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch('/api/products').then(r => r.json()).then(xs => {
+    const rows = document.getElementById('rows');
+    if (xs.error) {
+      rows.innerHTML = '<tr><td class="px-6 py-12 text-center text-red-400" colspan="3">Unauthorized access</td></tr>';
+      return;
+    }
+    if (!xs.length) {
+      rows.innerHTML = '<tr><td class="px-6 py-12 text-center text-slate-500" colspan="3">No products found.</td></tr>';
+      return;
+    }
+    rows.innerHTML = xs.map(p => `
+      <tr class="hover:bg-slate-800/50 transition group">
+        <td class="px-6 py-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-dark-bg border border-slate-700 overflow-hidden flex-shrink-0">
+              <img src="${p.image_url || ''}" class="w-full h-full object-cover" alt="${p.title}">
+            </div>
+            <div>
+              <div class="font-bold text-white group-hover:text-accent transition">${p.title || 'Untitled'}</div>
+              <div class="text-xs text-slate-500">${p.category_name || 'Uncategorized'}</div>
+            </div>
+          </div>
+        </td>
+        <td class="px-6 py-4 font-bold text-slate-300">₹${p.price || '—'}</td>
+        <td class="px-6 py-4 text-right">
+          <a href="/admin/products/${p.id}/edit" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:text-white hover:border-accent hover:bg-accent/10 transition text-xs font-bold uppercase tracking-wide">Edit</a>
+        </td>
+      </tr>`).join('');
+  });
+</script>
+{% endblock %}

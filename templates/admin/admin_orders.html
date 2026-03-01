@@ -1,0 +1,66 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Orders · Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Orders</h1>
+    <p class="text-sm text-slate-400">View and manage customer orders.</p>
+  </div>
+</div>
+
+<div class="bg-dark-card border border-slate-700/50 rounded-3xl overflow-hidden shadow-xl">
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="bg-dark-bg border-b border-slate-700">
+        <tr>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Order ID</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Customer</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Status</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Date</th>
+          <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody id="rows" class="divide-y divide-slate-700/50">
+        <tr>
+          <td colspan="5" class="px-6 py-12 text-center text-slate-500">
+            <div class="flex flex-col items-center justify-center gap-2">
+              <div class="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+              <p>Loading orders...</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch('/admin/api/orders').then(r => r.json()).then(xs => {
+    const rows = document.getElementById('rows');
+    if (xs.error) {
+      rows.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-red-400">Unauthorized</td></tr>';
+      return;
+    }
+    if (!xs.length) {
+      rows.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-500">No orders found.</td></tr>';
+      return;
+    }
+    rows.innerHTML = xs.map(o => `
+      <tr class="hover:bg-slate-800/50 transition group">
+        <td class="px-6 py-4 font-mono text-accent font-bold">${o.order_id || '—'}</td>
+        <td class="px-6 py-4 font-bold text-white">${o.user_id || 'Guest'}</td>
+        <td class="px-6 py-4">
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+            ${o.status || 'Processing'}
+          </span>
+        </td>
+        <td class="px-6 py-4 text-slate-400">${o.created_at || ''}</td>
+        <td class="px-6 py-4 text-right font-bold text-white">₹${o.total || '—'}</td>
+      </tr>`).join('');
+  });
+</script>
+{% endblock %}

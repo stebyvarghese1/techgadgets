@@ -1,0 +1,314 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Add Product · Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Add Product</h1>
+    <p class="text-sm text-slate-400">Create a new item in your catalog.</p>
+  </div>
+  <a href="/admin/products" class="text-sm font-bold text-slate-400 hover:text-white transition">Cancel</a>
+</div>
+
+<div class="max-w-2xl bg-dark-card border border-slate-700/50 rounded-3xl p-8 shadow-lg">
+  <form id="product-form" class="space-y-6">
+    <div>
+      <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Product Title</label>
+      <input id="title" required
+        class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+        placeholder="e.g. Wireless Headphones">
+    </div>
+
+    <div class="grid grid-cols-2 gap-6">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Price</label>
+        <input id="price" type="number" step="0.01" min="0" required
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+          placeholder="299.00">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Category</label>
+        <select id="category" style="accent-color: #FFC107 !important;"
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          <option value="" style="background-color: #252836 !important; color: #ffffff !important;">Select category...
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</label>
+      <textarea id="description" rows="4" required
+        class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+        placeholder="Product details..."></textarea>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Specifications</label>
+      <input id="specs"
+        class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+        placeholder="Comma separated (e.g. 20h Battery, Noise Cancelling)">
+      <p class="mt-2 text-[10px] text-slate-500 uppercase tracking-wide">Separate multiple specs with commas.</p>
+    </div>
+
+    <div class="border-t border-slate-700 pt-6">
+      <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">Product Images</label>
+
+      <div class="space-y-4">
+        <!-- Upload Area -->
+        <div id="drop-zone"
+          class="p-6 border-2 border-dashed border-slate-700 rounded-xl hover:bg-slate-800/50 hover:border-accent/50 transition text-center cursor-pointer relative group"
+          onclick="document.getElementById('images').click()">
+          <input id="images" type="file" accept="image/*" multiple class="hidden">
+          <div class="text-sm text-slate-400 group-hover:text-white transition">
+            <span class="font-bold text-accent">Click to upload</span> or drag and drop
+          </div>
+          <p class="text-xs text-slate-500 mt-2">PNG, JPG up to 5MB • Upload multiple images at once</p>
+        </div>
+
+        <!-- Image Previews List -->
+        <div id="images-list" class="space-y-3 hidden">
+          <!-- Images will be listed here -->
+        </div>
+      </div>
+    </div>
+
+    <div id="error-msg" class="text-sm text-red-400 font-bold hidden"></div>
+
+    <div class="pt-4">
+      <button type="submit" id="save"
+        class="w-full bg-accent text-dark-bg rounded-xl py-4 font-bold hover:bg-accent-hover transition shadow-lg shadow-accent/20">
+        Save Product
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById('product-form');
+  const saveBtn = document.getElementById('save');
+  const errorMsg = document.getElementById('error-msg');
+  const imagesList = document.getElementById('images-list');
+  const imagesInput = document.getElementById('images');
+
+  // Store uploaded images
+  let uploadedImages = [];
+
+  // Load categories
+  fetch('/api/categories').then(r => r.json()).then(cats => {
+    const select = document.getElementById('category');
+    if (Array.isArray(cats)) {
+      cats.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        select.appendChild(opt);
+      });
+    }
+  }).catch(err => {
+    console.error('Failed to load categories:', err);
+  });
+
+  // Read file as Data URL
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Remove image from list
+  function removeImage(index) {
+    uploadedImages.splice(index, 1);
+    renderImagesList();
+  }
+
+  // Render images list
+  function renderImagesList() {
+    if (uploadedImages.length === 0) {
+      imagesList.classList.add('hidden');
+      imagesList.innerHTML = '';
+      return;
+    }
+
+    imagesList.classList.remove('hidden');
+    imagesList.innerHTML = uploadedImages.map((img, index) => `
+      <div class="flex items-center gap-4 p-4 bg-dark-input border border-slate-700 rounded-xl group hover:border-accent/30 transition">
+        <div class="w-20 h-20 rounded-lg overflow-hidden border border-slate-700 flex-shrink-0">
+          <img src="${img}" class="w-full h-full object-cover" alt="Product image ${index + 1}">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-bold text-white">Image ${index + 1}</div>
+          <div class="text-xs text-slate-500 mt-1">${index === 0 ? 'Primary image' : 'Additional image'}</div>
+        </div>
+        <button type="button" 
+                onclick="removeImage(${index})"
+                class="flex-shrink-0 w-8 h-8 rounded-lg bg-dark-bg border border-slate-700 text-slate-400 hover:text-red-400 hover:border-red-500 transition flex items-center justify-center group-hover:opacity-100 opacity-50"
+                title="Remove image">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // Make removeImage globally accessible
+  window.removeImage = removeImage;
+
+  // Handle file selection
+  imagesInput.addEventListener('change', async (e) => {
+    handleFiles(e.target.files);
+  });
+
+  // Drag and Drop functionality
+  const dropZone = document.getElementById('drop-zone');
+
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, preventDefaults, false);
+  });
+
+  function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, highlight, false);
+  });
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, unhighlight, false);
+  });
+
+  function highlight(e) {
+    dropZone.classList.add('border-accent', 'bg-slate-800/50');
+    dropZone.classList.remove('border-slate-700');
+  }
+
+  function unhighlight(e) {
+    dropZone.classList.remove('border-accent', 'bg-slate-800/50');
+    dropZone.classList.add('border-slate-700');
+  }
+
+  dropZone.addEventListener('drop', handleDrop, false);
+
+  function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    handleFiles(files);
+  }
+
+  async function handleFiles(files) {
+    files = Array.from(files);
+    if (files.length === 0) return;
+
+    // Show loading state
+    imagesList.classList.remove('hidden');
+    imagesList.innerHTML = '<div class="text-center text-slate-400 text-sm py-4">Loading images...</div>';
+
+    try {
+      // Read all files
+      const newImages = await Promise.all(
+        files.map(file => readFileAsDataUrl(file))
+      );
+
+      // Add to uploaded images array
+      uploadedImages.push(...newImages);
+
+      // Render the list
+      renderImagesList();
+
+      // Clear the input so same file can be selected again if needed via click
+      imagesInput.value = '';
+    } catch (err) {
+      console.error('Error reading images:', err);
+      errorMsg.textContent = 'Failed to read some images. Please try again.';
+      errorMsg.classList.remove('hidden');
+      renderImagesList();
+    }
+  }
+
+  // Handle form submission
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    errorMsg.classList.add('hidden');
+
+    try {
+      const primaryImage = uploadedImages[0] || '';
+
+      // Prepare data
+      const body = {
+        title: document.getElementById('title').value.trim(),
+        price: parseFloat(document.getElementById('price').value),
+        category_id: document.getElementById('category').value || null,
+        image_url: primaryImage,
+        images: uploadedImages,
+        description: document.getElementById('description').value.trim(),
+        specs: document.getElementById('specs').value
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+      };
+
+      // Validate
+      if (!body.title) {
+        throw new Error('Product title is required');
+      }
+      if (!body.price || body.price <= 0) {
+        throw new Error('Valid price is required');
+      }
+      if (!body.description) {
+        throw new Error('Description is required');
+      }
+      if (uploadedImages.length === 0) {
+        throw new Error('At least one product image is required');
+      }
+
+      // Submit
+      const res = await fetch('/admin/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.id) {
+        // Success - redirect to products list
+        window.location.href = '/admin/products';
+      } else {
+        throw new Error(data.error || 'Failed to save product');
+      }
+    } catch (err) {
+      console.error('Error saving product:', err);
+      errorMsg.textContent = err.message || 'Error saving product';
+      errorMsg.classList.remove('hidden');
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Product';
+    }
+  });
+
+  // Ultra aggressive dropdown styling enforcement
+  const catSelect = document.getElementById('category');
+  if (catSelect) {
+    const forceStyles = () => {
+      catSelect.querySelectorAll('option').forEach(opt => {
+        opt.style.cssText = 'background-color: #252836 !important; color: #ffffff !important;';
+      });
+    };
+    forceStyles();
+    catSelect.addEventListener('mousedown', forceStyles);
+    catSelect.addEventListener('focus', forceStyles);
+    new MutationObserver(forceStyles).observe(catSelect, { childList: true, subtree: true });
+  }
+</script>
+{% endblock %}

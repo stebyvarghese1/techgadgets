@@ -1,0 +1,20 @@
+<footer class="bg-dark-bg border-t border-slate-700/50 mt-auto w-full">
+  <div class="max-w-6xl mx-auto px-4 py-12 flex flex-col sm:flex-row justify-between gap-8 text-sm text-slate-400">
+    <div>
+      <div class="text-xl font-bold text-white flex items-center gap-2">
+        <span class="w-6 h-6 rounded bg-accent text-dark-bg flex items-center justify-center text-xs">TG</span>
+        Tech Gadgets
+      </div>
+      <p class="mt-4 max-w-xs leading-relaxed">Curated gadgets for the modern workspace. Simple shopping experience,
+        premium design.</p>
+    </div>
+    <div class="flex gap-8 text-slate-400 font-medium">
+      <a href="/products" class="hover:text-accent transition">Products</a>
+      <a href="/wishlist" class="hover:text-accent transition">Wishlist</a>
+      <a href="/cart" class="hover:text-accent transition">Cart</a>
+    </div>
+  </div>
+  <div class="border-t border-slate-800 py-6 text-center text-xs text-slate-600">
+    © {{ now().year if now else '2024' }} Tech Gadgets. All rights reserved.
+  </div>
+</footer>

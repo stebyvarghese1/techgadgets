@@ -1,0 +1,29 @@
+<article
+  class="group relative bg-dark-card border border-slate-700/50 rounded-3xl p-4 shadow-lg hover:-translate-y-2 hover:shadow-2xl hover:shadow-accent/5 transition duration-300">
+  <div class="relative overflow-hidden rounded-2xl bg-dark-bg aspect-[4/3]">
+    <img src="{{ product.image_url or '' }}" alt="{{ product.title }}"
+      class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-90 group-hover:opacity-100" />
+    <button data-id="{{ product.id }}"
+      class="wishlist-btn absolute top-3 right-3 w-10 h-10 rounded-full bg-dark-card/80 backdrop-blur text-slate-400 hover:text-red-500 hover:bg-white transition flex items-center justify-center">
+      <span class="text-xl">♥</span>
+    </button>
+  </div>
+  <div class="mt-5">
+    <p class="text-[10px] font-bold uppercase tracking-widest text-accent mb-2">Featured</p>
+    <h3 class="text-lg font-bold text-white line-clamp-1 group-hover:text-accent transition">{{ product.title }}</h3>
+    <p class="text-sm text-slate-400 line-clamp-2 mt-2 leading-relaxed">{{ product.description or 'Premium tech picked
+      by our curation team.' }}</p>
+    <div class="mt-5 flex items-center justify-between">
+      <span class="text-xl font-bold text-white">{{ product.price }}</span>
+      <a href="/products/{{ product.id }}"
+        class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wide rounded-full bg-white text-dark-bg hover:bg-accent hover:text-dark-bg transition">
+        View
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+          <path fill-rule="evenodd"
+            d="M10.293 3.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414-1.414L13.586 11H4a1 1 0 110-2h9.586l-3.293-3.293a1 1 0 010-1.414z"
+            clip-rule="evenodd" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

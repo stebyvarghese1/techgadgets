@@ -1,0 +1,91 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}Sign in · Tech Gadgets{% endblock %}
+
+{% block content %}
+<section class="flex items-center justify-center px-4 py-20 min-h-[80vh]">
+  <div class="w-full max-w-md">
+    <div
+      class="bg-dark-card shadow-2xl shadow-black/50 rounded-3xl border border-slate-700/50 p-8 relative overflow-hidden">
+      <!-- Decorative glow -->
+      <div
+        class="absolute top-0 right-0 w-32 h-32 bg-accent/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none">
+      </div>
+
+      <div class="text-center relative z-10">
+        <p class="text-xs font-bold text-accent uppercase tracking-widest mb-2">Welcome back</p>
+        <h1 class="text-3xl font-bold text-white">Sign in</h1>
+        <p class="mt-3 text-slate-400 text-sm leading-relaxed">Access saved wishlists, fast checkout, and your
+          personalized recommendations.</p>
+      </div>
+
+      <div class="mt-8 space-y-5 relative z-10">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Email</label>
+          <input id="email" type="email"
+            class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+            placeholder="you@example.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Password</label>
+          <input id="password" type="password"
+            class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+            placeholder="••••••••" />
+        </div>
+      </div>
+
+      <button id="login"
+        class="mt-8 w-full rounded-xl bg-accent text-dark-bg py-4 font-bold shadow-lg shadow-accent/20 hover:bg-accent-hover transition relative z-10">Continue</button>
+
+      <p id="login-error"
+        class="mt-4 text-sm text-red-400 text-center hidden bg-red-500/10 border border-red-500/20 rounded-lg p-2">
+        Unable to sign in. Check your credentials.</p>
+
+      <p class="mt-8 text-center text-sm text-slate-500 relative z-10">
+        New here? <a href="/register" class="text-accent font-bold hover:underline">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const loginBtn = document.getElementById('login');
+  const errorMsg = document.getElementById('login-error');
+
+  loginBtn.addEventListener('click', () => {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    errorMsg.classList.add('hidden');
+
+    if (!email || !password) {
+      errorMsg.textContent = 'Please fill in all fields.';
+      errorMsg.classList.remove('hidden');
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="animate-spin inline-block w-4 h-4 border-2 border-dark-bg border-t-transparent rounded-full mr-2"></span> Signing in...';
+
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    }).then(r => r.json()).then(x => {
+      if (x.ok) {
+        location.href = '/';
+      } else {
+        throw new Error(x.error || 'Invalid credentials');
+      }
+    }).catch((e) => {
+      errorMsg.textContent = e.message || 'Unable to sign in. Check your credentials.';
+      errorMsg.classList.remove('hidden');
+    }).finally(() => {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Continue';
+    });
+  });
+</script>
+{% endblock %}

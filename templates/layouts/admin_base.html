@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Admin · Tech Gadgets{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              bg: '#2D303E',
+              card: '#35394A',
+              input: '#252836',
+            },
+            accent: {
+              DEFAULT: '#FFC107',
+              hover: '#FFD54F',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #2D303E;
+      color: #ffffff;
+    }
+
+    * {
+      outline-color: #FFC107;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:focus,
+    button:focus,
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+    }
+
+    *:focus-visible {
+      outline: 2px solid #FFC107;
+      outline-offset: 2px;
+    }
+
+    .admin-panel {
+      background: #35394A;
+      border-radius: 1.5rem;
+      border: 1px solid rgba(51, 65, 85, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #2D303E;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #4B5563;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6B7280;
+    }
+
+    /* ULTRA AGGRESSIVE DROPDOWN STYLING */
+    select {
+      accent-color: #FFC107;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23FFC107'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.25rem;
+      padding-right: 2.5rem;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    select::-ms-expand {
+      display: none;
+    }
+
+    select:focus {
+      outline: none !important;
+      border-color: #FFC107 !important;
+      box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.2) !important;
+    }
+
+    select:active {
+      border-color: #FFC107 !important;
+    }
+
+    select option {
+      background: #252836 !important;
+      background-color: #252836 !important;
+      color: #ffffff !important;
+      padding: 0.75rem;
+    }
+
+    select option:hover {
+      background: linear-gradient(#35394A, #35394A) !important;
+      background-color: #35394A !important;
+      color: #FFC107 !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    select option:focus {
+      background: linear-gradient(#35394A, #35394A) !important;
+      background-color: #35394A !important;
+      color: #FFC107 !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    select option:checked,
+    select option:active,
+    select option[selected] {
+      background: linear-gradient(#35394A, #35394A) !important;
+      background-color: #35394A !important;
+      color: #FFC107 !important;
+      font-weight: bold;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    option {
+      background: #252836 !important;
+      background-color: #252836 !important;
+      color: #ffffff !important;
+    }
+
+    option:hover,
+    option:focus,
+    option:active,
+    option:checked,
+    option[selected] {
+      background: linear-gradient(#35394A, #35394A) !important;
+      background-color: #35394A !important;
+      color: #FFC107 !important;
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    select::-moz-focus-inner {
+      border: 0;
+    }
+
+    select:-moz-focusring {
+      color: transparent;
+      text-shadow: 0 0 0 #ffffff;
+    }
+
+    select::-webkit-scrollbar {
+      width: 8px;
+      background: #252836;
+    }
+
+    select::-webkit-scrollbar-thumb {
+      background: #FFC107;
+      border-radius: 4px;
+    }
+
+    ::selection {
+      background: #FFC107;
+      color: #2D303E;
+    }
+
+    ::-moz-selection {
+      background: #FFC107;
+      color: #2D303E;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-accent selection:text-dark-bg">
+  <div class="flex min-h-screen">
+    {% include 'components/admin_sidebar.html' %}
+    <main class="flex-1 px-4 py-8 md:px-8 md:py-10 overflow-x-hidden md:ml-64">
+      <div class="admin-panel p-6 md:p-8 min-h-[calc(100vh-5rem)]">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

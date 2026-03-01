@@ -1,0 +1,323 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}Checkout · Tech Gadgets{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-bold text-white mb-8">Checkout</h1>
+
+  <div class="grid lg:grid-cols-[1fr,400px] gap-12">
+    <!-- Shipping Form -->
+    <div class="space-y-8">
+      <div class="bg-dark-card border border-slate-700/50 rounded-3xl p-8">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+          <span
+            class="w-8 h-8 rounded-full bg-accent text-dark-bg flex items-center justify-center text-sm font-bold">1</span>
+          Shipping Information
+        </h2>
+        <form id="checkout-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Full Name</label>
+            <input type="text" required
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Email Address</label>
+            <input type="email" required
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Street Address</label>
+            <input type="text" required
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">City</label>
+            <input type="text" required
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Postal Code</label>
+            <input type="text" required
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition">
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-dark-card border border-slate-700/50 rounded-3xl p-8">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-3">
+          <span
+            class="w-8 h-8 rounded-full bg-accent text-dark-bg flex items-center justify-center text-sm font-bold">2</span>
+          Payment Method
+        </h2>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="payment-methods">
+            <button type="button"
+              class="payment-option group relative flex items-center gap-4 p-4 rounded-2xl border border-slate-700 bg-dark-input hover:border-accent transition text-left"
+              data-method="card">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-dark-bg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-sm">Debit / Credit Card</h3>
+                <p class="text-xs text-slate-400">Visa, Mastercard, RuPay</p>
+              </div>
+              <div
+                class="absolute inset-0 border-2 border-accent rounded-2xl opacity-0 scale-95 transition pointer-events-none selection-ring">
+              </div>
+            </button>
+
+            <button type="button"
+              class="payment-option group relative flex items-center gap-4 p-4 rounded-2xl border border-slate-700 bg-dark-input hover:border-accent transition text-left"
+              data-method="upi">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-dark-bg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-sm">UPI</h3>
+                <p class="text-xs text-slate-400">Google Pay, PhonePe, Paytm</p>
+              </div>
+              <div
+                class="absolute inset-0 border-2 border-accent rounded-2xl opacity-0 scale-95 transition pointer-events-none selection-ring">
+              </div>
+            </button>
+
+            <button type="button"
+              class="payment-option group relative flex items-center gap-4 p-4 rounded-2xl border border-slate-700 bg-dark-input hover:border-accent transition text-left"
+              data-method="netbanking">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-dark-bg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-sm">Net Banking</h3>
+                <p class="text-xs text-slate-400">All Indian banks supported</p>
+              </div>
+              <div
+                class="absolute inset-0 border-2 border-accent rounded-2xl opacity-0 scale-95 transition pointer-events-none selection-ring">
+              </div>
+            </button>
+
+            <button type="button"
+              class="payment-option group relative flex items-center gap-4 p-4 rounded-2xl border border-slate-700 bg-dark-input hover:border-accent transition text-left"
+              data-method="cod">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-accent group-hover:bg-accent group-hover:text-dark-bg transition">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                  stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75a.75.75 0 01-.75-.75V15m.75 0H3m0 0h-.375a.75.75 0 01-.75-.75V5.625a.75.75 0 01.75-.75H3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-sm">Cash on Delivery</h3>
+                <p class="text-xs text-slate-400">Pay when you receive</p>
+              </div>
+              <div
+                class="absolute inset-0 border-2 border-accent rounded-2xl opacity-0 scale-95 transition pointer-events-none selection-ring">
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="space-y-6">
+      <div class="bg-dark-card border border-slate-700/50 rounded-3xl p-6 sticky top-24">
+        <h2 class="text-lg font-bold text-white mb-6">Order Summary</h2>
+        <div id="order-items" class="space-y-4 mb-6 max-h-60 overflow-y-auto pr-2 scrollbar-hide">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="space-y-3 border-t border-slate-700 pt-6 text-sm">
+          <div class="flex justify-between text-slate-400">
+            <span>Subtotal</span>
+            <span id="subtotal" class="text-white font-medium">₹0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Shipping</span>
+            <span class="text-white font-medium">Free</span>
+          </div>
+          <div class="flex justify-between text-slate-400">
+            <span>Tax</span>
+            <span class="text-white font-medium">₹0.00</span>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-700 pt-6 mt-6">
+          <div class="flex justify-between items-center mb-6">
+            <span class="text-lg font-bold text-white">Total</span>
+            <span id="total" class="text-2xl font-bold text-accent">₹0.00</span>
+          </div>
+          <button id="pay-btn"
+            class="w-full bg-accent text-dark-bg font-bold rounded-xl py-4 hover:bg-accent-hover transition shadow-lg shadow-accent/20 flex items-center justify-center gap-2">
+            <span>Pay Now</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+              stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const itemsContainer = document.getElementById('order-items');
+  const subtotalEl = document.getElementById('subtotal');
+  const totalEl = document.getElementById('total');
+  const payBtn = document.getElementById('pay-btn');
+
+  if (cart.length === 0) {
+    location.href = '/cart';
+  }
+
+  // Render items
+  itemsContainer.innerHTML = cart.map(item => `
+    <div class="flex gap-4 items-center">
+      <div class="w-12 h-12 rounded-lg bg-dark-bg overflow-hidden flex-shrink-0 border border-slate-700">
+        <img src="${item.image || ''}" loading="lazy" class="w-full h-full object-cover">
+      </div>
+      <div class="flex-1 min-w-0">
+        <h4 class="text-sm font-medium text-white truncate">${item.title}</h4>
+        <p class="text-xs text-slate-500">Qty: ${item.quantity}</p>
+      </div>
+      <div class="text-sm font-medium text-white">${item.price}</div>
+    </div>
+  `).join('');
+
+  // Calculate totals
+  const total = cart.reduce((acc, item) => {
+    const price = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0;
+    return acc + (price * item.quantity);
+  }, 0);
+
+  const fmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(total);
+  subtotalEl.textContent = fmt;
+  totalEl.textContent = fmt;
+
+
+
+  // Check profile completeness
+  fetch('/api/profile').then(r => r.json()).then(profile => {
+    const addr = profile.address || {};
+    const isComplete = profile.name && profile.phone && addr.street && addr.city && addr.zip;
+
+    if (!isComplete) {
+      const container = document.querySelector('.grid');
+      container.innerHTML = `
+        <div class="col-span-full text-center py-20">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-yellow-500/10 text-yellow-500 mb-6">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-bold text-white mb-4">Profile Incomplete</h2>
+          <p class="text-slate-400 mb-8 max-w-md mx-auto">Please complete your profile details (Name, Phone, Address) to place an order.</p>
+          <a href="/profile" class="px-8 py-3 bg-accent text-dark-bg font-bold rounded-full hover:bg-accent-hover transition">Complete Profile</a>
+        </div>
+      `;
+      return;
+    }
+
+    // Pre-fill form
+    const form = document.getElementById('checkout-form');
+    if (form) {
+      const inputs = form.querySelectorAll('input');
+      inputs[0].value = profile.name || '';
+      inputs[1].value = profile.email || '';
+      inputs[2].value = addr.street || '';
+      inputs[3].value = addr.city || '';
+      inputs[4].value = addr.zip || '';
+
+      // Make read-only to indicate it comes from profile
+      inputs.forEach(i => i.readOnly = true);
+      inputs.forEach(i => i.classList.add('opacity-70', 'cursor-not-allowed'));
+    }
+  });
+
+  // Payment Method Selection
+  let selectedMethod = null;
+  const methodBtns = document.querySelectorAll('.payment-option');
+
+  methodBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      // Reset all
+      methodBtns.forEach(b => {
+        b.classList.remove('border-accent', 'bg-slate-800');
+        b.classList.add('border-slate-700', 'bg-dark-input');
+        b.querySelector('.selection-ring').classList.remove('opacity-100', 'scale-100');
+        b.querySelector('.selection-ring').classList.add('opacity-0', 'scale-95');
+      });
+
+      // Select clicked
+      btn.classList.remove('border-slate-700', 'bg-dark-input');
+      btn.classList.add('border-accent', 'bg-slate-800');
+      btn.querySelector('.selection-ring').classList.remove('opacity-0', 'scale-95');
+      btn.querySelector('.selection-ring').classList.add('opacity-100', 'scale-100');
+
+      selectedMethod = btn.dataset.method;
+    });
+  });
+
+  payBtn.addEventListener('click', () => {
+    if (!selectedMethod) {
+      alert('Please select a payment method.');
+      return;
+    }
+
+    payBtn.disabled = true;
+    payBtn.innerHTML = '<span class="animate-spin rounded-full h-5 w-5 border-b-2 border-dark-bg inline-block mr-2"></span> Processing...';
+
+    // Simulate API call
+    setTimeout(() => {
+      fetch('/api/cart/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: cart })
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.error === 'profile_incomplete') {
+            alert(data.message);
+            location.href = '/profile';
+            return;
+          }
+          localStorage.removeItem('cart');
+          location.href = `/order-confirmation?id=${data.order_id || 'ORD-' + Date.now()}`;
+        })
+        .catch(() => {
+          alert('Payment failed. Please try again.');
+          payBtn.disabled = false;
+          payBtn.innerHTML = `
+            <span>Pay Now</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>`;
+        });
+    }, 2000);
+  });
+
+  renderOrderSummary();
+</script>
+{% endblock %}

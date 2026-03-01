@@ -1,0 +1,278 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}My Profile · Tech Gadgets{% endblock %}
+
+{% block content %}
+<section class="border-b border-slate-700/50 bg-dark-bg">
+  <div class="max-w-6xl mx-auto px-4 py-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-[0.3em] text-accent font-bold">Account</p>
+      <h1 class="mt-3 text-3xl font-bold text-white">My profile</h1>
+      <p class="mt-3 text-slate-400">Manage personal info, saved addresses, and recent orders in one place.</p>
+    </div>
+    <div class="flex gap-3 text-sm">
+      <div class="border border-slate-700 rounded-xl px-4 py-3 bg-dark-card">
+        <p class="text-xs text-slate-500 uppercase tracking-wider">Customer ID</p>
+        <p class="text-base font-bold text-white">{{ session.get('user_id', '—') }}</p>
+      </div>
+      <div class="border border-slate-700 rounded-xl px-4 py-3 bg-dark-card">
+        <p class="text-xs text-slate-500 uppercase tracking-wider">Wishlist</p>
+        <p class="text-base font-bold text-white">{{ wishlist_count }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 py-10">
+  <article class="border border-slate-700/50 rounded-3xl p-8 bg-dark-card shadow-lg">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-white">Customer details</h2>
+      <button type="button" id="edit-toggle"
+        class="rounded-full border border-slate-600 px-5 py-2 text-sm font-medium text-slate-300 hover:text-white hover:border-white transition">Edit</button>
+    </div>
+    <form id="profile-form" class="mt-6 space-y-6 text-sm text-slate-400">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Name</label>
+          <input name="name"
+            class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Email</label>
+          <input name="email" type="email"
+            class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Phone</label>
+          <input name="phone"
+            class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Member since</label>
+          <input name="member_since"
+            class="w-full rounded-xl bg-dark-bg border border-slate-700 px-4 py-3 text-slate-500 cursor-not-allowed"
+            readonly />
+        </div>
+      </div>
+
+      <div class="mt-8 border-t border-slate-700 pt-8">
+        <p class="text-xs uppercase tracking-[0.3em] text-accent font-bold mb-6">Default address</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Full name</label>
+            <input name="address_name"
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+              placeholder="e.g. Casey Product" disabled />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Street & number</label>
+            <input name="street"
+              class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+              placeholder="123 Main Street" disabled />
+          </div>
+          <div class="flex gap-4">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">City</label>
+              <input name="city"
+                class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled />
+            </div>
+            <div class="w-32">
+              <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">ZIP</label>
+              <input name="zip"
+                class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="profile-submit" type="submit"
+        class="w-full rounded-xl bg-accent text-dark-bg py-4 font-bold shadow-lg shadow-accent/20 hover:bg-accent-hover transition opacity-50 disabled:cursor-not-allowed"
+        disabled>Save details</button>
+      <p id="profile-status" class="text-xs text-center text-slate-400 h-4"></p>
+    </form>
+  </article>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 pb-10">
+  <div class="border border-slate-700/50 rounded-3xl p-8 bg-dark-card">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-lg font-bold text-white">Recent orders</h2>
+      <a href="/cart" class="text-xs font-bold text-accent hover:underline uppercase tracking-wide">Open cart</a>
+    </div>
+    <div class="overflow-auto">
+      <table class="min-w-full text-sm text-slate-400">
+        <thead>
+          <tr class="text-left text-slate-500 border-b border-slate-700">
+            <th class="py-3 font-bold uppercase tracking-wider text-xs">Order</th>
+            <th class="py-3 font-bold uppercase tracking-wider text-xs">Date</th>
+            <th class="py-3 font-bold uppercase tracking-wider text-xs">Status</th>
+            <th class="py-3 font-bold uppercase tracking-wider text-xs text-right">Total</th>
+            <th class="py-3 font-bold uppercase tracking-wider text-xs text-right"></th>
+          </tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+      <p id="orders-empty" class="text-sm text-slate-500 text-center py-8">No orders yet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 pb-16">
+  <div class="border border-slate-700/50 rounded-3xl p-8 bg-dark-card">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-lg font-bold text-white">Wishlist highlights</h2>
+      <a href="/wishlist" class="text-xs font-bold text-accent hover:underline uppercase tracking-wide">View all</a>
+    </div>
+    <div id="wishlist-previews" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4"></div>
+    <p id="wishlist-empty" class="text-sm text-slate-500 text-center py-8">No saved items yet.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="profile-data">{{ profile | tojson | safe }}</script>
+<script>
+  let profile = {};
+  try {
+    profile = JSON.parse(document.getElementById('profile-data').textContent || '{}');
+  } catch (err) {
+    profile = {};
+  }
+  const profileForm = document.getElementById('profile-form');
+  const profileStatus = document.getElementById('profile-status');
+  const profileSubmit = document.getElementById('profile-submit');
+  const editToggle = document.getElementById('edit-toggle');
+  const editableFields = ['name', 'email', 'phone', 'address_name', 'street', 'city', 'zip'];
+
+  function fillFormFromProfile() {
+    const details = {
+      name: profile.name || '',
+      email: profile.email || '',
+      phone: profile.phone || '',
+      member_since: profile.member_since || '—'
+    };
+    profileForm.name.value = details.name;
+    profileForm.email.value = details.email;
+    profileForm.phone.value = details.phone;
+    profileForm.member_since.value = details.member_since;
+    const addr = profile.address || {};
+    profileForm.address_name.value = addr.name || '';
+    profileForm.street.value = addr.street || '';
+    profileForm.city.value = addr.city || '';
+    profileForm.zip.value = addr.zip || '';
+  }
+
+  function setEditing(enabled) {
+    editableFields.forEach((fieldName) => {
+      const field = profileForm.elements[fieldName];
+      if (field) {
+        field.disabled = !enabled;
+      }
+    });
+    profileSubmit.disabled = !enabled;
+    profileSubmit.classList.toggle('opacity-50', !enabled);
+    editToggle.dataset.editing = enabled ? 'true' : 'false';
+    editToggle.textContent = enabled ? 'Cancel' : 'Edit';
+  }
+
+  fillFormFromProfile();
+  setEditing(false);
+
+  const orders = profile.orders || [];
+  const ordersBody = document.getElementById('orders-body');
+  const ordersEmpty = document.getElementById('orders-empty');
+  if (orders.length) {
+    ordersEmpty.classList.add('hidden');
+    ordersBody.innerHTML = orders.map(o => `
+      <tr class="border-b border-slate-800 last:border-0">
+        <td class="py-4 font-mono text-white">${o.id || ''}</td>
+        <td class="py-4">${o.date || ''}</td>
+        <td class="py-4"><span class="px-2 py-1 rounded-full bg-slate-800 text-xs font-bold text-slate-300 border border-slate-700">${o.status || ''}</span></td>
+        <td class="py-4 text-right font-bold text-accent">${o.total || ''}</td>
+        <td class="py-4 text-right">
+          <a href="/order-confirmation?id=${o.id}" class="text-xs font-bold text-slate-400 hover:text-white hover:underline uppercase transition">View</a>
+        </td>
+      </tr>`).join('');
+  } else {
+    ordersEmpty.classList.remove('hidden');
+  }
+
+  const wishlist = profile.wishlist || [];
+  const wishlistContainer = document.getElementById('wishlist-previews');
+  const wishlistEmpty = document.getElementById('wishlist-empty');
+  if (wishlist.length) {
+    wishlistEmpty.classList.add('hidden');
+    wishlistContainer.innerHTML = wishlist.slice(0, 4).map(item => `
+      <article class="bg-dark-bg border border-slate-700 rounded-2xl p-4 hover:border-accent/50 transition group">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">${item.category || 'Product'}</p>
+        <h3 class="text-sm font-bold text-white line-clamp-1 group-hover:text-accent transition">${item.title || ''}</h3>
+        <div class="mt-3 flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-300">₹${item.price || ''}</span>
+          <a href="/products/${item.id || ''}" class="text-xs font-bold text-accent hover:underline uppercase">View</a>
+        </div>
+      </article>`).join('');
+  } else {
+    wishlistEmpty.classList.remove('hidden');
+  }
+
+  editToggle.addEventListener('click', () => {
+    const currentlyEditing = editToggle.dataset.editing === 'true';
+    if (currentlyEditing) {
+      fillFormFromProfile();
+    }
+    setEditing(!currentlyEditing);
+    profileStatus.textContent = '';
+  });
+
+  profileForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const formData = new FormData(profileForm);
+    const accountPayload = {
+      name: formData.get('name') || '',
+      email: formData.get('email') || '',
+      phone: formData.get('phone') || ''
+    };
+    const addressPayload = {
+      name: formData.get('address_name') || '',
+      street: formData.get('street') || '',
+      city: formData.get('city') || '',
+      zip: formData.get('zip') || ''
+    };
+    profileStatus.textContent = 'Saving…';
+    Promise.all([
+      fetch('/api/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(accountPayload)
+      }).then(r => r.json()),
+      fetch('/api/profile/address', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(addressPayload)
+      }).then(r => r.json())
+    ]).then(([profileRes, addressRes]) => {
+      if (profileRes.ok && addressRes.ok) {
+        const updated = addressRes.profile || profileRes.profile;
+        if (updated) {
+          profile = updated;
+          fillFormFromProfile();
+        }
+        profileStatus.textContent = 'Details saved.';
+        profileStatus.className = 'text-xs text-center text-accent h-4';
+        setEditing(false);
+      } else {
+        profileStatus.textContent = profileRes.error || addressRes.error || 'Unable to save';
+        profileStatus.className = 'text-xs text-center text-red-400 h-4';
+      }
+    }).catch(() => {
+      profileStatus.textContent = 'Unable to save';
+      profileStatus.className = 'text-xs text-center text-red-400 h-4';
+    });
+  });
+</script>
+{% endblock %}

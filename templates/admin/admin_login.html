@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login · Tech Gadgets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              bg: '#2D303E',
+              card: '#35394A',
+              input: '#252836',
+            },
+            accent: {
+              DEFAULT: '#FFC107', // Yellow
+              hover: '#FFD54F',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #2D303E;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center text-white selection:bg-accent selection:text-dark-bg">
+  <div
+    class="w-full max-w-sm p-8 bg-dark-card rounded-3xl shadow-2xl border border-slate-700/50 relative overflow-hidden">
+    <!-- Decorative glow -->
+    <div class="absolute -top-24 -right-24 w-48 h-48 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-accent/5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="text-center mb-8 relative z-10">
+      <p class="text-[10px] font-bold tracking-[0.3em] text-accent uppercase mb-2">Restricted Access</p>
+      <h1 class="text-3xl font-bold text-white">Admin Panel</h1>
+    </div>
+
+    <div class="space-y-5 relative z-10">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">Email</label>
+        <input id="email" type="email"
+          class="w-full bg-dark-input border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+          placeholder="admin@techgadgets.com">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">Password</label>
+        <input id="password" type="password"
+          class="w-full bg-dark-input border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+          placeholder="••••••••">
+      </div>
+    </div>
+
+    <button id="login"
+      class="mt-8 w-full bg-accent hover:bg-accent-hover text-dark-bg font-bold py-4 rounded-xl transition shadow-lg shadow-accent/20 relative z-10">
+      Authenticate
+    </button>
+
+    <p id="error-msg" class="mt-6 text-center text-xs font-bold text-red-400 uppercase tracking-wide hidden">Invalid
+      credentials</p>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById('login');
+    const errorMsg = document.getElementById('error-msg');
+
+    loginBtn.addEventListener('click', () => {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<div class="flex items-center justify-center gap-2"><div class="w-4 h-4 border-2 border-dark-bg border-t-transparent rounded-full animate-spin"></div> Verifying...</div>';
+      errorMsg.classList.add('hidden');
+
+      fetch('/admin/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+        .then(r => r.json())
+        .then(x => {
+          if (x.ok) {
+            location.href = '/admin/dashboard';
+          } else {
+            throw new Error();
+          }
+        })
+        .catch(() => {
+          errorMsg.classList.remove('hidden');
+          loginBtn.disabled = false;
+          loginBtn.textContent = 'Authenticate';
+        });
+    });
+  </script>
+</body>
+
+</html>

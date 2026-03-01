@@ -1,0 +1,128 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}Cart · Tech Gadgets{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-bold text-white mb-8">Shopping Cart</h1>
+
+  <div id="cart-container" class="space-y-8">
+    <!-- Cart Items -->
+    <div id="cart-list" class="space-y-4"></div>
+
+    <!-- Summary -->
+    <div class="border-t border-slate-800 pt-8 flex flex-col items-end">
+      <div class="w-full max-w-sm bg-dark-card border border-slate-700/50 rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between text-slate-400">
+          <span>Subtotal</span>
+          <span id="subtotal" class="text-white font-medium">₹0.00</span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>Shipping</span>
+          <span class="text-white font-medium">Free</span>
+        </div>
+        <div class="border-t border-slate-700 pt-4 flex justify-between items-center">
+          <span class="text-lg font-bold text-white">Total</span>
+          <span id="total" class="text-2xl font-bold text-accent">₹0.00</span>
+        </div>
+        <button id="checkout-btn"
+          class="w-full bg-accent text-dark-bg font-bold rounded-xl py-4 hover:bg-accent-hover transition shadow-lg shadow-accent/20">
+          Proceed to Checkout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="empty-cart" class="hidden text-center py-20">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-800 text-slate-500 mb-6">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+        class="w-10 h-10">
+        <path stroke-linecap="round" stroke-linejoin="round"
+          d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+      </svg>
+    </div>
+    <h2 class="text-2xl font-bold text-white mb-2">Your cart is empty</h2>
+    <p class="text-slate-400 mb-8">Looks like you haven't added anything yet.</p>
+    <a href="/products"
+      class="px-8 py-3 bg-white text-dark-bg font-bold rounded-full hover:bg-slate-200 transition">Start Shopping</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const listEl = document.getElementById('cart-list');
+  const container = document.getElementById('cart-container');
+  const emptyEl = document.getElementById('empty-cart');
+  const subtotalEl = document.getElementById('subtotal');
+  const totalEl = document.getElementById('total');
+  const checkoutBtn = document.getElementById('checkout-btn');
+
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+  function render() {
+    if (cart.length === 0) {
+      container.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    emptyEl.classList.add('hidden');
+
+    listEl.innerHTML = cart.map(item => `
+      <article class="flex flex-col sm:flex-row gap-6 rounded-3xl border border-slate-700/50 bg-dark-card p-4 items-center">
+        <div class="w-full sm:w-32 h-32 flex-shrink-0 rounded-2xl bg-dark-bg overflow-hidden">
+          <img src="${item.image || ''}" class="w-full h-full object-cover" alt="${item.title}">
+        </div>
+        <div class="flex-1 text-center sm:text-left w-full">
+          <h3 class="text-lg font-bold text-white mb-1">${item.title}</h3>
+          <p class="text-accent font-medium">₹${item.price}</p>
+        </div>
+        <div class="flex items-center gap-4 bg-dark-bg rounded-xl p-2 border border-slate-700">
+          <button onclick="updateQty('${item.id}', -1)" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white transition">-</button>
+          <span class="w-8 text-center font-bold text-white">${item.quantity}</span>
+          <button onclick="updateQty('${item.id}', 1)" class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white transition">+</button>
+        </div>
+        <button onclick="removeItem('${item.id}')" class="p-2 text-slate-500 hover:text-red-500 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+        </button>
+      </article>
+    `).join('');
+
+    // Calculate totals (mock calculation as price is string like "299")
+    const total = cart.reduce((acc, item) => {
+      const price = parseFloat(String(item.price).replace(/[^0-9.]/g, '')) || 0;
+      return acc + (price * item.quantity);
+    }, 0);
+
+    const fmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(total);
+    subtotalEl.textContent = fmt;
+    totalEl.textContent = fmt;
+  }
+
+  window.updateQty = (id, change) => {
+    const item = cart.find(i => i.id === id);
+    if (item) {
+      item.quantity += change;
+      if (item.quantity <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      localStorage.setItem('cart', JSON.stringify(cart));
+      render();
+    }
+  };
+
+  window.removeItem = (id) => {
+    cart = cart.filter(i => i.id !== id);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    render();
+  };
+
+  checkoutBtn.addEventListener('click', () => {
+    location.href = '/checkout';
+  });
+
+  render();
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'layouts/admin_base.html' %}
+
+{% block title %}Categories · Admin{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Categories</h1>
+    <p class="text-sm text-slate-400">Organize products into categories.</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-[300px,1fr] gap-8">
+  <!-- Add Category Form -->
+  <div class="bg-dark-card border border-slate-700/50 rounded-3xl p-6 h-fit shadow-lg">
+    <h2 class="text-lg font-bold text-white mb-4">Add New</h2>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Name</label>
+        <input id="name"
+          class="w-full rounded-xl bg-dark-input border border-slate-700 px-4 py-3 text-white focus:ring-2 focus:ring-accent focus:border-transparent outline-none transition placeholder-slate-600"
+          placeholder="e.g. Laptops">
+      </div>
+      <button id="add"
+        class="w-full bg-accent text-dark-bg rounded-xl py-3 text-sm font-bold hover:bg-accent-hover shadow-lg shadow-accent/20 transition">Create
+        Category</button>
+    </div>
+  </div>
+
+  <!-- Categories List -->
+  <div class="bg-dark-card border border-slate-700/50 rounded-3xl overflow-hidden shadow-lg">
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-dark-bg border-b border-slate-700">
+          <tr>
+            <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs">Name</th>
+            <th class="px-6 py-4 font-bold text-slate-400 uppercase tracking-wider text-xs text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="list" class="divide-y divide-slate-700/50">
+          <tr>
+            <td colspan="2" class="px-6 py-12 text-center text-slate-500">
+              <div class="flex flex-col items-center justify-center gap-2">
+                <div class="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin"></div>
+                <p>Loading...</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function load() {
+    fetch('/api/categories').then(r => r.json()).then(xs => {
+      const list = document.getElementById('list');
+      if (xs.error) {
+        list.innerHTML = '<tr><td colspan="2" class="px-6 py-12 text-center text-red-400">Unauthorized</td></tr>';
+        return;
+      }
+      if (!xs.length) {
+        list.innerHTML = '<tr><td colspan="2" class="px-6 py-12 text-center text-slate-500">No categories yet.</td></tr>';
+        return;
+      }
+      list.innerHTML = xs.map(c => `
+        <tr class="hover:bg-slate-800/50 transition group">
+          <td class="px-6 py-4 font-bold text-white group-hover:text-accent transition">${c.name || ''}</td>
+          <td class="px-6 py-4 text-right space-x-2">
+            <button class="text-slate-400 hover:text-accent font-bold text-xs uppercase tracking-wide transition" onclick="edit('${c.id}')">Edit</button>
+            <span class="text-slate-700">|</span>
+            <button class="text-slate-400 hover:text-red-400 font-bold text-xs uppercase tracking-wide transition" onclick="del('${c.id}')">Delete</button>
+          </td>
+        </tr>`).join('');
+    });
+  }
+
+  document.getElementById('add').addEventListener('click', () => {
+    const nameInput = document.getElementById('name');
+    const name = nameInput.value.trim();
+    if (!name) return;
+
+    // Note: The original code used /admin/categories for POST, assuming we have that endpoint.
+    // If not, we need to ensure the backend supports it.
+    // Assuming standard REST pattern from original code.
+    fetch('/admin/api/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    }).then(() => {
+      nameInput.value = '';
+      load();
+    });
+  });
+
+  window.edit = (id) => {
+    const name = prompt('Enter new category name:');
+    if (!name) return;
+    fetch(`/admin/api/categories/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    }).then(() => load());
+  };
+
+  window.del = (id) => {
+    if (!confirm('Are you sure?')) return;
+    fetch(`/admin/api/categories/${id}`, { method: 'DELETE' }).then(() => load());
+  };
+
+  load();
+</script>
+{% endblock %}

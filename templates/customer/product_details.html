@@ -1,0 +1,296 @@
+{% extends 'layouts/customer_base.html' %}
+
+{% block title %}{{ product.title }} · Tech Gadgets{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
+    <!-- Image Gallery -->
+    <!-- Image Gallery -->
+    <!-- Image Gallery -->
+    <div class="space-y-4">
+      <div class="aspect-square rounded-3xl bg-dark-card border border-slate-700/50 overflow-hidden relative group">
+        <img id="main-image" src="{{ product.image_url or '' }}" alt="{{ product.title }}"
+          class="w-full h-full object-cover transition duration-300" />
+
+        <div class="absolute top-4 left-4 z-10">
+          <span class="px-3 py-1 rounded-full bg-accent text-dark-bg text-xs font-bold uppercase tracking-widest">In
+            Stock</span>
+        </div>
+
+        <!-- Navigation Arrows -->
+        <button id="prev-btn"
+          class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur text-white flex items-center justify-center hover:bg-accent hover:text-dark-bg transition opacity-0 group-hover:opacity-100 z-10 hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          </svg>
+        </button>
+        <button id="next-btn"
+          class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-black/30 backdrop-blur text-white flex items-center justify-center hover:bg-accent hover:text-dark-bg transition opacity-0 group-hover:opacity-100 z-10 hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+          </svg>
+        </button>
+
+
+      </div>
+
+      <!-- Dots Navigation -->
+      <div id="dots-container" class="flex justify-center gap-2 mt-4 min-h-[10px]"></div>
+    </div>
+
+
+
+    <!-- Product Info -->
+    <div class="flex flex-col justify-center">
+      <div class="mb-6">
+        <a href="/products" class="text-accent text-sm font-medium hover:underline mb-2 inline-block">← Back to
+          Catalog</a>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest">{{ product.category_name or 'Gadget' }}
+        </p>
+        <h1 class="text-4xl md:text-5xl font-bold text-white mt-2 leading-tight">{{ product.title }}</h1>
+        <div class="flex items-center gap-4 mt-4">
+          <span class="text-3xl font-bold text-accent">₹{{ product.price }}</span>
+
+        </div>
+      </div>
+
+      <div class="prose prose-invert prose-lg text-slate-400 mb-8 leading-relaxed">
+        {{ product.description }}
+      </div>
+
+      {% if product.specs %}
+      <div class="mb-8">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wide mb-3">Specifications</h3>
+        <div class="flex flex-wrap gap-2">
+          {% for spec in product.specs %}
+          <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-sm">{{ spec
+            }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="flex flex-col sm:flex-row gap-4 pt-8 border-t border-slate-800">
+        <button id="add-cart"
+          class="flex-1 bg-accent text-dark-bg font-bold rounded-full py-4 hover:bg-accent-hover transition shadow-lg shadow-accent/20 flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+          Add to Cart
+        </button>
+        <button id="add-wishlist"
+          class="px-6 py-4 rounded-full border border-slate-600 text-white font-semibold hover:bg-slate-800 transition flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+            class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          Wishlist
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  <div class="mt-24 border-t border-slate-800 pt-12">
+    <h2 class="text-2xl font-bold text-white mb-8">You might also like</h2>
+    <div id="related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- Data for JS -->
+<script type="application/json" id="product-images-data">
+  {{ product.images | tojson | safe }}
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const productId = '{{ product._id }}';
+  const wishlistBtn = document.getElementById('add-wishlist');
+  let isInWishlist = false;
+
+  // Image Gallery Logic
+  let productImages = [];
+  let currentIndex = 0;
+
+  try {
+    const raw = document.getElementById('product-images-data').textContent;
+    productImages = JSON.parse(raw) || [];
+  } catch (e) {
+    console.error('Failed to parse images', e);
+  }
+
+  if (productImages.length === 0 && '{{ product.image_url }}') {
+    productImages.push('{{ product.image_url }}');
+  }
+
+  function initGallery() {
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const dotsContainer = document.getElementById('dots-container');
+
+    if (productImages.length > 1) {
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+
+      // Generate dots
+      dotsContainer.innerHTML = productImages.map((_, i) =>
+        `<button onclick="goToImage(${i})" class="h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-8 bg-accent' : 'w-2 bg-white/50 hover:bg-white'}"></button>`
+      ).join('');
+
+      prevBtn.onclick = (e) => { e.stopPropagation(); goToImage(currentIndex - 1); };
+      nextBtn.onclick = (e) => { e.stopPropagation(); goToImage(currentIndex + 1); };
+    }
+
+
+  }
+
+  window.goToImage = function (index) {
+    if (index < 0) index = productImages.length - 1;
+    if (index >= productImages.length) index = 0;
+    currentIndex = index;
+
+    // Update Main Image
+    const main = document.getElementById('main-image');
+    main.style.opacity = '0.5';
+    setTimeout(() => {
+      if (productImages[index]) main.src = productImages[index];
+      main.style.opacity = '1';
+    }, 150);
+
+    // Update Dots
+    const dots = document.getElementById('dots-container').children;
+    for (let i = 0; i < dots.length; i++) {
+      if (i === index) {
+        dots[i].className = 'h-2 rounded-full transition-all duration-300 w-8 bg-accent';
+      } else {
+        dots[i].className = 'h-2 rounded-full transition-all duration-300 w-2 bg-white/50 hover:bg-white';
+      }
+    }
+
+
+  };
+
+  initGallery();
+
+  function updateNavbarCount(count) {
+    const navLinks = document.querySelectorAll('a[href="/wishlist"]');
+    navLinks.forEach(link => {
+      let badge = link.querySelector('span');
+      if (count > 0) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'bg-accent text-dark-bg text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1';
+          link.appendChild(badge);
+        }
+        badge.textContent = count;
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  }
+
+  function updateWishlistBtn() {
+    if (isInWishlist) {
+      wishlistBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-red-500">
+          <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+        </svg>
+        Saved
+      `;
+      wishlistBtn.classList.add('border-red-500', 'text-red-500');
+      wishlistBtn.classList.remove('border-slate-600', 'text-white');
+    } else {
+      wishlistBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+        </svg>
+        Wishlist
+      `;
+      wishlistBtn.classList.remove('border-red-500', 'text-red-500');
+      wishlistBtn.classList.add('border-slate-600', 'text-white');
+    }
+  }
+
+  document.getElementById('add-cart').addEventListener('click', () => {
+    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+    const existing = cart.find(i => i.id === productId);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({
+        id: productId,
+        product_id: productId, // Redundant but safe
+        title: '{{ product.title }}',
+        price: '{{ product.price }}',
+        image: '{{ product.image_url }}',
+        quantity: 1
+      });
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    alert('Added to cart!');
+    location.reload(); // To update cart count in nav
+  });
+
+  wishlistBtn.addEventListener('click', () => {
+    const url = isInWishlist ? '/api/wishlist/remove' : '/api/wishlist/add';
+
+    // Optimistic update
+    isInWishlist = !isInWishlist;
+    updateWishlistBtn();
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId })
+    }).then(r => {
+      if (r.status === 401) {
+        location.href = '/login';
+        return;
+      }
+      return r.json();
+    }).then(data => {
+      if (data && data.items) {
+        updateNavbarCount(data.items.length);
+      }
+    }).catch(() => {
+      isInWishlist = !isInWishlist;
+      updateWishlistBtn();
+    });
+  });
+
+  // Fetch initial state
+  fetch('/api/wishlist').then(r => r.ok ? r.json() : { items: [] }).then(data => {
+    if (data.items && data.items.includes(productId)) {
+      isInWishlist = true;
+      updateWishlistBtn();
+    }
+  });
+
+  // Load related products
+  fetch('/api/products').then(r => r.json()).then(items => {
+    const related = items.filter(i => i.id !== productId).slice(0, 4);
+    const grid = document.getElementById('related-grid');
+    grid.innerHTML = related.map(p => `
+      <article class="group bg-dark-card border border-slate-700/50 rounded-2xl p-4 hover:border-accent/50 transition">
+        <div class="aspect-square rounded-xl bg-dark-bg overflow-hidden mb-4">
+          <img src="${p.image_url || ''}" loading="lazy" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition duration-500 group-hover:scale-105">
+        </div>
+        <h3 class="text-sm font-bold text-white line-clamp-1 mb-1">${p.title}</h3>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-400">₹${p.price}</span>
+          <a href="/products/${p.id}" class="text-accent hover:underline text-xs font-bold uppercase">View</a>
+        </div>
+      </article>
+    `).join('');
+  });
+</script>
+{% endblock %}
